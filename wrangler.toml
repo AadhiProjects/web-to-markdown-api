@@ -1,0 +1,14 @@
+name = "replyfast-markdown-api"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "KV"
+id = "27698db884be4540bc53f68820434595"
+
+[vars]
+APP_DOMAIN = "https://md.replyfast.co.uk"
+REPLYFAST_URL = "https://replyfast.co.uk"
+USER_AGENT = "ReplyFast-Markdown/1.0 (+https://replyfast.co.uk)"

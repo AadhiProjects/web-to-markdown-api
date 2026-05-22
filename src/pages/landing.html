@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web → Markdown API | ReplyFast</title>
+<meta name="description" content="Convert any webpage or file to clean, AI-ready Markdown. Free, no signup, sub-2s responses.">
+<style>
+:root {
+  --color-primary: #005fcc;
+  --color-primary-hover: #004a99;
+  --color-primary-light: #e6f0ff;
+  --color-success: #28a745;
+  --color-warning: #ffc107;
+  --color-danger: #dc3545;
+  --color-text: #222222;
+  --color-text-muted: #666666;
+  --color-text-light: #999999;
+  --color-bg: #fafafa;
+  --color-card: #ffffff;
+  --color-border: #e0e0e0;
+  --color-border-strong: #cccccc;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-base: 1rem;
+  --text-lg: 1.125rem; --text-xl: 1.25rem; --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem; --text-4xl: 2.25rem;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);line-height:1.6;color:var(--color-text);background:var(--color-bg);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+a{text-decoration:none}
+.container{max-width:840px;margin:0 auto;padding:0 20px;width:100%}
+
+/* ═══ HEADER ═══ */
+.site-header{background:#fff;border-bottom:1px solid var(--color-border);padding:var(--space-3) 0;position:sticky;top:0;z-index:100}
+.site-header .container{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:1.25rem;font-weight:800;color:var(--color-primary);letter-spacing:-0.5px}
+.logo:hover{color:var(--color-primary-hover)}
+.logo .logo-couk{font-weight:700;color:#3b82f6;letter-spacing:-0.02em}
+.nav{display:flex;gap:var(--space-6)}
+.nav a{font-size:0.875rem;font-weight:600;color:var(--color-text-muted);transition:color 0.15s}
+.nav a:hover{color:var(--color-primary)}
+.mobile-toggle{display:none;background:none;border:none;padding:var(--space-2);cursor:pointer;color:var(--color-text)}
+.mobile-toggle svg{width:22px;height:22px}
+
+/* ═══ HERO ═══ */
+.hero{padding:var(--space-10) 0 var(--space-8);text-align:center}
+.hero h1{font-size:var(--text-4xl);font-weight:800;color:var(--color-text);margin-bottom:var(--space-3);letter-spacing:-0.03em}
+.hero .subtitle{font-size:var(--text-lg);color:var(--color-text-muted);max-width:560px;margin:0 auto var(--space-5)}
+.hero-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2);margin-bottom:var(--space-6)}
+.hero-badges .badge{display:inline-flex;align-items:center;gap:4px;padding:6px 16px;border-radius:50px;font-size:0.82rem;font-weight:600;color:#fff;background:var(--color-primary)}
+.cta-group{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:12px 28px;border-radius:var(--radius-md);font-size:0.925rem;font-weight:700;cursor:pointer;border:none;transition:all 0.15s;white-space:nowrap;line-height:1}
+.btn-primary{background:var(--color-primary);color:#fff;box-shadow:var(--shadow-sm)}
+.btn-primary:hover{background:var(--color-primary-hover);transform:scale(1.02);box-shadow:var(--shadow-md)}
+.btn-secondary{background:transparent;color:var(--color-primary);border:1.5px solid var(--color-primary)}
+.btn-secondary:hover{background:var(--color-primary-light);transform:scale(1.02)}
+.btn-sm{padding:7px 14px;font-size:0.8rem;border-radius:var(--radius-sm);font-weight:600}
+.btn-outline{background:#fff;color:var(--color-text-muted);border:1.5px solid var(--color-border-strong)}
+.btn-outline:hover{border-color:var(--color-primary);color:var(--color-primary)}
+.btn-ghost{background:transparent;color:var(--color-text-muted);border:1.5px solid transparent}
+.btn-ghost:hover{background:var(--color-bg);border-color:var(--color-border)}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important}
+.btn-sm .spinner-small{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite}
+
+/* ═══ CONVERTER CARD ═══ */
+.converter-section{padding-bottom:var(--space-8)}
+.converter-card{background:var(--color-card);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--color-border);background:var(--color-bg)}
+.tab{flex:1;padding:14px 20px;border:none;background:transparent;font-size:0.9rem;font-weight:600;cursor:pointer;color:var(--color-text-muted);transition:all 0.2s;position:relative}
+.tab:hover{color:var(--color-text);background:rgba(0,95,204,0.03)}
+.tab.active{color:var(--color-primary);background:#fff}
+.tab.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2.5px;background:var(--color-primary);animation:tabSlide 0.2s ease}
+@keyframes tabSlide{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.panel{display:none;padding:24px 28px}
+.panel.active{display:block}
+
+.input-row{display:flex;gap:10px}
+.input-row input{flex:1;padding:13px 16px;border:1px solid var(--color-border-strong);border-radius:var(--radius-md);font-size:0.925rem;outline:none;transition:border-color 0.2s,box-shadow 0.2s;background:#fff;color:var(--color-text)}
+.input-row input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(0,95,204,0.12)}
+.input-row .btn{padding:13px 28px}
+
+.drop-zone{border:2px dashed var(--color-border-strong);border-radius:var(--radius-md);padding:36px 20px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--color-bg)}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--color-primary);background:var(--color-primary-light)}
+.drop-zone .icon{font-size:2rem;margin-bottom:6px}
+.drop-zone p{color:var(--color-text-muted);font-size:0.88rem}
+.drop-zone .hint{color:var(--color-text-light);font-size:0.78rem;margin-top:5px}
+.file-info{display:none;align-items:center;gap:12px;margin-top:14px;padding:12px 16px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+.file-info .name{font-weight:600;font-size:0.88rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-info .size{color:var(--color-text-muted);font-size:0.8rem}
+.file-info .remove{background:none;border:none;color:var(--color-text-light);cursor:pointer;font-size:1.1rem;padding:0 4px;transition:color 0.15s}
+.file-info .remove:hover{color:var(--color-danger)}
+.progress-bar{display:none;margin-top:14px;height:6px;background:var(--color-border);border-radius:3px;overflow:hidden}
+.progress-bar .fill{height:100%;background:var(--color-success);border-radius:3px;width:0%;transition:width 0.3s}
+.status-text{margin-top:8px;font-size:0.85rem;color:var(--color-text-muted);text-align:center}
+.error-box{display:none;margin-top:14px;padding:12px 16px;background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius-md);color:var(--color-danger);font-size:0.85rem}
+.or-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--color-text-light);font-size:0.82rem}
+.or-divider::before,.or-divider::after{content:"";flex:1;height:1px;background:var(--color-border)}
+
+/* ═══ OUTPUT ═══ */
+.output{display:none;margin-top:16px;border:1px solid var(--color-border);border-radius:var(--radius-md);overflow:hidden}
+.output .output-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:var(--color-bg);border-bottom:1px solid var(--color-border)}
+.output .output-header .badges{display:flex;gap:6px;flex-wrap:wrap}
+.output .output-header .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:0.78rem;font-weight:600;background:var(--color-border);color:var(--color-text-muted)}
+.output .output-header .badge.tier{background:var(--color-primary-light);color:var(--color-primary)}
+.output .output-header .badge.tokens{background:#e6f7ff;color:#0077cc}
+.output .output-header .badge.saved{background:#fff7e6;color:#cc7a00}
+.output .output-header .badge.time{background:#f0fdf4;color:#16a34a}
+.output .output-header .badge.file-type{background:#f3e8ff;color:#7c3aed}
+.output .output-header .actions{margin-left:auto;display:flex;gap:6px}
+.output .output-body{min-height:300px;max-height:60vh;overflow-y:auto;padding:20px;font-family:var(--font-mono);font-size:0.85rem;line-height:1.7;white-space:pre-wrap;word-break:break-word;color:var(--color-text);background:#f8f9fa}
+.output .output-body.empty{display:flex;align-items:center;justify-content:center;min-height:200px;color:var(--color-text-light);font-size:0.9rem;font-family:var(--font-sans)}
+.output .output-body.error{background:#fef2f2;color:var(--color-danger);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:150px}
+.output .output-body.loading{display:flex;align-items:center;justify-content:center;min-height:150px;gap:10px;color:var(--color-text-muted);font-family:var(--font-sans)}
+.spinner{width:18px;height:18px;border:2.5px solid var(--color-border);border-top-color:var(--color-primary);border-radius:50%;animation:spin 0.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══ API SECTION ═══ */
+.api-section{padding:var(--space-8) 0;border-top:1px solid var(--color-border)}
+.api-section h2{font-size:var(--text-2xl);font-weight:800;margin-bottom:var(--space-2);color:var(--color-text)}
+.api-section > .container > p{color:var(--color-text-muted);margin-bottom:var(--space-6)}
+.endpoints{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:var(--space-6)}
+.endpoint{background:var(--color-card);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:16px;transition:box-shadow 0.2s}
+.endpoint:hover{box-shadow:var(--shadow-md)}
+.endpoint .method{display:inline-block;font-weight:700;font-size:0.7rem;padding:2px 7px;border-radius:var(--radius-sm);margin-bottom:6px;letter-spacing:0.3px}
+.endpoint .method.get{background:var(--color-primary-light);color:var(--color-primary)}
+.endpoint .method.post{background:#fff7e6;color:#cc7a00}
+.endpoint .path{font-family:var(--font-mono);font-size:0.83rem;font-weight:600;margin-bottom:3px;word-break:break-all}
+.endpoint .desc{font-size:0.8rem;color:var(--color-text-muted)}
+.endpoint .muted{font-size:0.73rem;color:var(--color-text-light);margin-top:4px}
+
+.code-block{background:#1e1e1e;color:#d4d4d4;border-radius:var(--radius-md);padding:14px 18px;overflow-x:auto;font-family:var(--font-mono);font-size:0.8rem;line-height:1.6;margin-bottom:10px;position:relative}
+.code-block .comment{color:#6a9955}
+.code-block .keyword{color:#569cd6}
+.code-block .string{color:#ce9178}
+.code-block .function{color:#dcdcaa}
+.code-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.code-header span{font-size:0.75rem;color:#999;text-transform:uppercase;font-weight:600;letter-spacing:0.05em}
+.copy-code{background:rgba(255,255,255,0.08);color:#ccc;border:1px solid rgba(255,255,255,0.12);border-radius:var(--radius-sm);padding:4px 12px;font-size:0.72rem;font-weight:600;cursor:pointer;transition:all 0.15s}
+.copy-code:hover{background:rgba(255,255,255,0.15);color:#fff}
+
+.format-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}
+.format-grid .fmt{padding:8px 12px;background:var(--color-border);border-radius:var(--radius-sm);font-size:0.82rem;font-weight:600;text-align:center;color:var(--color-text-muted)}
+
+.notice{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px 16px;background:var(--color-primary-light);border:1px solid rgba(0,95,204,0.15);border-radius:var(--radius-md);font-size:0.82rem;color:var(--color-text-muted)}
+.notice strong{color:var(--color-text)}
+
+/* ═══ FOOTER ═══ */
+.site-footer{background:#f8f9fa;border-top:1px solid var(--color-border);padding:var(--space-8) 0;margin-top:auto;text-align:center}
+.site-footer p{font-size:0.88rem;color:var(--color-text-muted);margin-bottom:var(--space-2)}
+.site-footer a{color:var(--color-primary);font-weight:600;transition:color 0.15s}
+.site-footer a:hover{color:var(--color-primary-hover)}
+.footer-cta{font-size:1rem!important;margin:var(--space-4) 0}
+.footer-cta a{font-weight:800!important}
+.footer-links{display:flex;justify-content:center;gap:var(--space-6);margin:var(--space-4) 0}
+.footer-links a{font-size:0.82rem;color:var(--color-text-muted);font-weight:500}
+.footer-links a:hover{color:var(--color-primary)}
+.copyright{font-size:0.78rem!important;color:var(--color-text-light)!important;margin-top:var(--space-3)}
+
+/* ═══ TOAST ═══ */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e1e1e;color:#fff;padding:10px 22px;border-radius:var(--radius-md);font-size:0.85rem;font-weight:600;box-shadow:var(--shadow-lg);z-index:9999;opacity:0;transition:all 0.35s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══ MODALS ═══ */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal.hidden{display:none}
+.modal-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px)}
+.modal-content{position:relative;background:var(--color-card);border:1px solid var(--color-border);border-radius:var(--radius-lg);max-width:600px;width:100%;max-height:80vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:modalIn 0.2s ease-out}
+@keyframes modalIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--color-border);position:sticky;top:0;background:var(--color-card);z-index:1}
+.modal-header h2{font-size:1.25rem;font-weight:700;color:var(--color-text);margin:0}
+.modal-close{background:none;border:none;font-size:1.5rem;color:var(--color-text-muted);cursor:pointer;padding:4px 8px;border-radius:var(--radius-sm);line-height:1;transition:all 0.15s}
+.modal-close:hover{background:var(--color-bg);color:var(--color-text)}
+.modal-body{padding:24px;color:var(--color-text-muted);line-height:1.7;font-size:0.92rem}
+.modal-body h3{font-size:1rem;font-weight:700;color:var(--color-text);margin:22px 0 10px}
+.modal-body p{margin:0 0 12px;color:var(--color-text-muted)}
+.modal-body ul{margin:0 0 12px 20px;padding:0}
+.modal-body li{margin:5px 0;line-height:1.6}
+.modal-body a{color:var(--color-primary);font-weight:500}
+.modal-body a:hover{text-decoration:underline}
+.modal-body .meta{font-size:0.84rem;color:var(--color-text-light);margin-bottom:14px}
+.modal-body strong{color:var(--color-text)}
+@media(max-width:600px){.modal-content{max-height:90vh;margin:8px}.modal-header{padding:16px 20px}.modal-body{padding:20px}}
+
+/* ═══ MOBILE ═══ */
+@media(max-width:600px){
+  .hero h1{font-size:var(--text-2xl)}
+  .input-row{flex-direction:column}
+  .input-row .btn{width:100%;justify-content:center}
+  .panel{padding:16px}
+  .endpoints{grid-template-columns:1fr}
+  .drop-zone{padding:28px 16px}
+  .output .output-header{flex-direction:column;align-items:flex-start}
+  .output .output-header .actions{margin-left:0;width:100%}
+  .nav{display:none}
+  .mobile-toggle{display:flex;align-items:center}
+  .mobile-menu{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--color-border);padding:16px 20px;flex-direction:column;gap:12px;box-shadow:var(--shadow-md);z-index:99}
+  .mobile-menu.open{display:flex}
+  .mobile-menu a{font-size:0.9rem;font-weight:600;color:var(--color-text-muted);padding:6px 0}
+  .mobile-menu a:hover{color:var(--color-primary)}
+}
+@media(min-width:601px){
+  .mobile-menu{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="container">
+    <a href="https://replyfast.co.uk" class="logo">ReplyFast<span class="logo-couk">.co.uk</span></a>
+    <nav class="nav">
+      <a href="/docs">Docs</a>
+      <a href="#api">API</a>
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </nav>
+    <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="/docs">Docs</a>
+    <a href="#api">API</a>
+    <a href="https://github.com" target="_blank">GitHub</a>
+    <a href="https://replyfast.co.uk?utm_source=markdown-api" target="_blank" style="color:var(--color-primary);font-weight:700">Try ReplyFast →</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <h1>Web → Markdown API</h1>
+    <p class="subtitle">Convert any webpage or file to clean, AI-ready Markdown. No signup required.</p>
+    <div class="hero-badges">
+      <span class="badge">⚡ Sub-2s responses</span>
+      <span class="badge">🔓 No signup</span>
+      <span class="badge">💰 100% free</span>
+    </div>
+    <div class="cta-group">
+      <a href="#converter" class="btn btn-primary">Start Converting</a>
+      <a href="#api" class="btn btn-secondary">View Docs</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONVERTER -->
+<section id="converter" class="converter-section">
+  <div class="container">
+    <div class="converter-card">
+      <div class="tabs">
+        <button class="tab active" data-tab="url">🌐 URL</button>
+        <button class="tab" data-tab="file">📁 File</button>
+      </div>
+
+      <div id="panelUrl" class="panel active">
+        <div class="input-row">
+          <input type="url" id="urlInput" placeholder="https://example.com" value="https://example.com">
+          <button id="convertBtn" class="btn btn-primary">Convert</button>
+        </div>
+        <div id="errorUrl" class="error-box"></div>
+        <div class="output" id="outputUrl">
+          <div class="output-header" id="headerUrl"></div>
+          <div class="output-body empty" id="bodyUrl">Enter a URL and click Convert to see Markdown here...</div>
+        </div>
+      </div>
+
+      <div id="panelFile" class="panel">
+        <div class="drop-zone" id="dropZone">
+          <div class="icon">📄</div>
+          <p><strong>Drop file here</strong> or click to browse</p>
+          <p class="hint">Supports: .pdf .docx .xls .xlsx .ppt .pptx .csv .json .txt .md</p>
+        </div>
+        <input type="file" id="fileInput" style="display:none">
+
+        <div class="file-info" id="fileInfo">
+          <span class="name" id="fileName"></span>
+          <span class="size" id="fileSize"></span>
+          <button class="remove" id="removeFile">✕</button>
+        </div>
+
+        <div class="progress-bar" id="progressBar">
+          <div class="fill" id="progressFill"></div>
+        </div>
+        <div class="status-text" id="statusText"></div>
+
+        <div id="convertFileRow" style="display:none;margin-top:14px">
+          <button id="convertFileBtn" class="btn btn-primary" style="width:100%;justify-content:center">Convert to Markdown</button>
+        </div>
+
+        <div class="or-divider">or convert by URL</div>
+
+        <div class="input-row">
+          <input type="url" id="fileUrlInput" placeholder="https://example.com/report.pdf">
+          <button id="convertFileUrlBtn" class="btn btn-primary">Convert</button>
+        </div>
+
+        <div id="errorFile" class="error-box"></div>
+        <div class="output" id="outputFile">
+          <div class="output-header" id="headerFile"></div>
+          <div class="output-body empty" id="bodyFile">Drop a file or paste a file URL to see Markdown here...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice" style="margin-top:16px">
+      <span>🔗 <strong>URL:</strong> 500 conversions/day per IP</span>
+      <span>📁 <strong>File:</strong> 100 conversions/day per IP | PDF 5MB · DOCX/PPT/PPTX 2MB · XLS/XLSX 1MB · CSV/JSON/TXT/MD 4MB</span>
+    </div>
+  </div>
+</section>
+
+<!-- API DOCS -->
+<section id="api" class="api-section">
+  <div class="container">
+    <h2>🔌 API Endpoints</h2>
+    <p>Use our API programmatically in your apps, automations, and workflows.</p>
+
+    <div class="endpoints">
+      <div class="endpoint">
+        <span class="method get">GET</span>
+        <div class="path">/api/convert?url=…</div>
+        <div class="desc">Convert URL to Markdown (JSON)</div>
+      </div>
+      <div class="endpoint">
+        <span class="method get">GET</span>
+        <div class="path">/:url</div>
+        <div class="desc">Raw Markdown (browser-friendly)</div>
+      </div>
+      <div class="endpoint">
+        <span class="method post">POST</span>
+        <div class="path">/api/convert</div>
+        <div class="desc">Advanced URL conversion</div>
+      </div>
+      <div class="endpoint">
+        <span class="method get">GET</span>
+        <div class="path">/file/:url</div>
+        <div class="desc">Remote file URL → Markdown</div>
+        <div class="muted">All 11 formats supported</div>
+      </div>
+      <div class="endpoint">
+        <span class="method post">POST</span>
+        <div class="path">/api/upload</div>
+        <div class="desc">Upload file → Markdown (JSON)</div>
+        <div class="muted">multipart/form-data</div>
+      </div>
+      <div class="endpoint">
+        <span class="method get">GET</span>
+        <div class="path">/health</div>
+        <div class="desc">Health check</div>
+      </div>
+    </div>
+
+    <h2>Quick Start</h2>
+
+    <div class="code-block">
+      <div class="code-header"><span>cURL — URL Conversion</span><button class="copy-code" onclick="copyCode(this)">Copy</button></div>
+      <span class="comment"># JSON response</span><br>
+      curl "https://md.replyfast.co.uk/api/convert?url=https://example.com"<br><br>
+      <span class="comment"># Raw Markdown</span><br>
+      curl "https://md.replyfast.co.uk/https://example.com"
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>cURL — File Conversion</span><button class="copy-code" onclick="copyCode(this)">Copy</button></div>
+      <span class="comment"># File by URL</span><br>
+      curl "https://md.replyfast.co.uk/api/convert/file?url=https://example.com/report.pdf"<br><br>
+      <span class="comment"># File upload (all 11 formats)</span><br>
+      curl -F "file=@document.pdf" "https://md.replyfast.co.uk/api/upload"<br><br>
+      <span class="comment"># Legacy formats work too</span><br>
+      curl -F "file=@spreadsheet.xls" "https://md.replyfast.co.uk/api/upload"
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span>Python</span><button class="copy-code" onclick="copyCode(this)">Copy</button></div>
+      <span class="keyword">import</span> requests<br><br>
+      resp = requests.get(<span class="string">"https://md.replyfast.co.uk/api/convert"</span>, params={<span class="string">"url"</span>: <span class="string">"https://example.com"</span>})<br>
+      data = resp.json()<br>
+      <span class="keyword">print</span>(data[<span class="string">"markdown"</span>])<br>
+      <span class="comment"># data["tokens"] has original vs markdown comparison</span><br>
+      <span class="keyword">print</span>(<span class="string">f"Saved {data['tokens']['saved']} tokens ({data['tokens']['percentage_saved']}%)"</span>)
+    </div>
+
+    <h2>Supported Formats</h2>
+    <div class="format-grid">
+      <div class="fmt">📕 PDF</div>
+      <div class="fmt">📘 DOCX</div>
+      <div class="fmt">📗 XLS</div>
+      <div class="fmt">📗 XLSX</div>
+      <div class="fmt">📙 PPT</div>
+      <div class="fmt">📙 PPTX</div>
+      <div class="fmt">📄 CSV</div>
+      <div class="fmt">📄 JSON</div>
+      <div class="fmt">📄 TXT</div>
+      <div class="fmt">📄 MD</div>
+    </div>
+
+    <div class="notice" style="margin-bottom:0">
+      <span>🛡️ <strong>Zero AI:</strong> All parsing is deterministic — no AI costs, no surprise bills</span>
+      <span>🔢 <strong>Token savings:</strong> Response includes original vs markdown token comparison</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <p>Built by <a href="https://replyfast.co.uk?utm_source=markdown-api&utm_medium=footer">ReplyFast</a> — AI chatbots for small businesses</p>
+    <p class="footer-cta">Need clean Markdown in your chatbot? <a href="https://replyfast.co.uk?utm_source=markdown-api&utm_medium=cta">Try ReplyFast →</a></p>
+    <div class="footer-links">
+      <a href="#" onclick="openModal('privacyModal'); return false;">Privacy Policy</a>
+      <a href="#" onclick="openModal('termsModal'); return false;">Terms of Service</a>
+      <a href="mailto:support@replyfast.co.uk">Contact</a>
+    </div>
+    <p class="copyright">© 2026 ReplyFast.co.uk — A product of Aadhi Global Supply Chain Ltd · UK Co. No. 16986909</p>
+  </div>
+</footer>
+
+<!-- PRIVACY MODAL -->
+<div id="privacyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+  <div class="modal-overlay" onclick="closeModal('privacyModal')"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="privacyTitle">Privacy Policy</h2>
+      <button class="modal-close" onclick="closeModal('privacyModal')" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="meta">Last Updated: January 2026</p>
+      <h3>1. Who We Are</h3>
+      <p>ReplyFast Markdown API is operated by <strong>Aadhi Global Supply Chain Ltd</strong>, UK Company No. 16986909.</p>
+      <h3>2. What Data We Collect</h3>
+      <ul>
+        <li><strong>IP Address:</strong> For rate limiting (stored up to 2 days)</li>
+        <li><strong>URLs you convert:</strong> Processed in memory, not stored</li>
+        <li><strong>Usage data:</strong> Request counts, timestamps (anonymized)</li>
+        <li><strong>File metadata:</strong> Sizes, types, processing time</li>
+      </ul>
+      <h3>3. What We Do NOT Collect</h3>
+      <ul>
+        <li>Personal identification (name, email, phone, address)</li>
+        <li>Payment information (service is free)</li>
+        <li>Login credentials (no auth required)</li>
+        <li>Content of converted pages (processed, not stored)</li>
+      </ul>
+      <h3>4. Data Storage & Retention</h3>
+      <ul>
+        <li><strong>Cache:</strong> Conversion results cached 5 minutes in Cloudflare KV</li>
+        <li><strong>Rate limits:</strong> IP counters deleted after 2 days</li>
+        <li><strong>No persistent storage</strong> of your content or output</li>
+      </ul>
+      <h3>5. Data Protection</h3>
+      <p>All data via HTTPS/TLS. Hosted on Cloudflare's enterprise-grade global edge network. Data is never sold, rented, or shared with third parties.</p>
+      <h3>6. Third-Party Services</h3>
+      <p>We use <strong>Cloudflare</strong> for hosting and infrastructure. Your data is processed on Cloudflare's global edge network. See <a href="https://www.cloudflare.com/privacypolicy/" target="_blank">Cloudflare Privacy Policy</a>.</p>
+      <h3>7. Your GDPR Rights</h3>
+      <p>You have the right to access, correct, or delete your personal data. Since we collect minimal data and delete automatically within 2 days, most requests may not apply. To exercise rights: <a href="mailto:support@replyfast.co.uk">support@replyfast.co.uk</a></p>
+      <h3>8. Contact</h3>
+      <p><strong>Email:</strong> <a href="mailto:support@replyfast.co.uk">support@replyfast.co.uk</a><br><strong>Company:</strong> Aadhi Global Supply Chain Ltd · UK Co. No. 16986909</p>
+    </div>
+  </div>
+</div>
+
+<!-- TERMS MODAL -->
+<div id="termsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="modal-overlay" onclick="closeModal('termsModal')"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="termsTitle">Terms of Service</h2>
+      <button class="modal-close" onclick="closeModal('termsModal')" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="meta">Last Updated: January 2026</p>
+      <h3>1. Agreement</h3>
+      <p>By using the ReplyFast Markdown API, you agree to these Terms. Operated by <strong>Aadhi Global Supply Chain Ltd</strong> (UK Co. No. 16986909).</p>
+      <h3>2. Service Description</h3>
+      <p>Free URL/file-to-Markdown conversion service. Provided "as is" without warranties of any kind.</p>
+      <h3>3. Acceptable Use</h3>
+      <p><strong>Permitted:</strong> Converting public web pages, AI/RAG pipeline prep, research, educational and commercial projects (within rate limits).</p>
+      <p><strong>Prohibited:</strong> Illegal activity, copyright infringement, malicious activity, adult content, hate speech, circumventing security, automated abuse.</p>
+      <h3>4. Rate Limits</h3>
+      <ul>
+        <li><strong>URL conversions:</strong> 500 requests/day per IP</li>
+        <li><strong>File conversions:</strong> 100 requests/day per IP</li>
+        <li><strong>File sizes:</strong> PDF 5MB · DOCX/PPT/PPTX 2MB · XLS/XLSX 1MB · CSV/JSON/TXT/MD 4MB</li>
+        <li>Limits reset daily at 00:00 UTC · HTTP 429 when exceeded</li>
+      </ul>
+      <h3>5. Intellectual Property</h3>
+      <p>You retain rights to content you convert. Our code and infrastructure remain our property. You are responsible for having the right to convert content you submit.</p>
+      <h3>6. Disclaimer & Liability</h3>
+      <p>Service provided "as is" without warranties. We are not liable for lost revenue, data loss, or third-party service failures. Total liability limited to £0 (free service).</p>
+      <h3>7. Termination</h3>
+      <p>We may suspend access for Terms violations without notice. You may stop using the service at any time.</p>
+      <h3>8. Governing Law</h3>
+      <p>Governed by the laws of England and Wales. Disputes subject to the exclusive jurisdiction of English courts.</p>
+      <h3>9. Contact</h3>
+      <p><strong>Email:</strong> <a href="mailto:support@replyfast.co.uk">support@replyfast.co.uk</a><br><strong>Company:</strong> Aadhi Global Supply Chain Ltd · UK Co. No. 16986909</p>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══ MODALS ═══
+function openModal(id){const m=document.getElementById(id);if(m){m.classList.remove('hidden');document.body.style.overflow='hidden'}}
+function closeModal(id){const m=document.getElementById(id);if(m){m.classList.add('hidden');document.body.style.overflow=''}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal('privacyModal');closeModal('termsModal')}})
+
+function copyCode(btn) {
+  const block = btn.closest('.code-block')
+  let text = ''
+  block.querySelectorAll('br').forEach(br => br.replaceWith('\n'))
+  const lines = block.cloneNode(true)
+  lines.querySelector('.code-header')?.remove()
+  text = lines.textContent.trim()
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ Copied!'
+    setTimeout(() => { btn.textContent = 'Copy' }, 2000)
+  }).catch(() => {})
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast')
+  t.textContent = msg; t.classList.add('show')
+  setTimeout(() => t.classList.remove('show'), 2200)
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B'
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB'
+  return (bytes / 1048576).toFixed(1) + ' MB'
+}
+
+function showMarkdown(containerId, markdown, tokens, metadata) {
+  const container = document.getElementById(containerId)
+  const header = container.querySelector('.output-header')
+  const body = container.querySelector('.output-body')
+  container.style.display = 'block'
+  const m = metadata || {}
+  const badges = [
+    m.method ? '<span class="badge tier">⚡ ' + m.method + '</span>' : '',
+    tokens && tokens.markdown ? '<span class="badge tokens">📄 ' + tokens.markdown + ' tokens</span>' : '',
+    tokens && tokens.percentage_saved > 0 ? '<span class="badge saved">💾 ' + tokens.percentage_saved + '% saved</span>' : '',
+    m.time_ms ? '<span class="badge time">⏱ ' + m.time_ms + 'ms</span>' : '',
+    m.cached ? '<span class="badge time">💾 cached</span>' : '',
+    m.file_type ? '<span class="badge file-type">📁 ' + m.file_type.toUpperCase() + '</span>' : '',
+  ]
+  header.innerHTML =
+    '<div class="badges">' + badges.filter(Boolean).join('') + '</div>' +
+    '<div class="actions">' +
+      '<button class="btn btn-outline btn-sm" onclick="copyMd(\'' + containerId + '\')">📋 Copy</button>' +
+      '<button class="btn btn-outline btn-sm" onclick="downloadMd(\'' + containerId + '\')">⬇ Download .md</button>' +
+    '</div>'
+  body.className = 'output-body'
+  body.textContent = markdown || ''
+}
+
+function showError(containerId, message) {
+  const container = document.getElementById(containerId)
+  const header = container.querySelector('.output-header')
+  const body = container.querySelector('.output-body')
+  container.style.display = 'block'
+  header.innerHTML = '<span style="color:#dc3545;font-size:0.85rem;font-weight:600">❌ Error</span>'
+  body.className = 'output-body error'
+  body.innerHTML = '<span>' + (message || 'Conversion failed') + '</span>'
+}
+
+function showLoading(containerId) {
+  const container = document.getElementById(containerId)
+  const body = container.querySelector('.output-body')
+  container.style.display = 'block'
+  body.className = 'output-body loading'
+  body.innerHTML = '<div class="spinner"></div><span>Converting...</span>'
+}
+
+function copyMd(containerId) {
+  const body = document.querySelector('#' + containerId + ' .output-body')
+  if (!body || !body.textContent) return
+  navigator.clipboard.writeText(body.textContent).then(() => {
+    showToast('✅ Copied to clipboard')
+  }).catch(() => {})
+}
+
+function downloadMd(containerId) {
+  const body = document.querySelector('#' + containerId + ' .output-body')
+  if (!body || !body.textContent) return
+  const blob = new Blob([body.textContent], { type: 'text/markdown' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = 'converted.md'
+  a.click()
+  URL.revokeObjectURL(a.href)
+}
+
+// ── Tabs ──
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
+    this.classList.add('active')
+    document.getElementById('panel' + this.dataset.tab.charAt(0).toUpperCase() + this.dataset.tab.slice(1)).classList.add('active')
+  })
+})
+
+// ── Mobile Menu ──
+document.getElementById('mobileToggle').addEventListener('click', function() {
+  document.getElementById('mobileMenu').classList.toggle('open')
+})
+document.querySelectorAll('#mobileMenu a').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('open'))
+})
+
+// ── URL Tab ──
+const urlInput = document.getElementById('urlInput')
+const convertBtn = document.getElementById('convertBtn')
+const errorUrl = document.getElementById('errorUrl')
+
+convertBtn.addEventListener('click', async () => {
+  const url = urlInput.value.trim(); if (!url) return
+  errorUrl.style.display = 'none'; convertBtn.disabled = true; convertBtn.innerHTML = '<span class="spinner-small"></span> Converting...'; showLoading('outputUrl')
+  try {
+    const resp = await fetch('/api/convert?url=' + encodeURIComponent(url))
+    const data = await resp.json()
+    if (data.success) {
+      showMarkdown('outputUrl', data.markdown, data.tokens, data.metadata)
+    } else {
+      showError('outputUrl', data.error || 'Conversion failed')
+    }
+  } catch (e) { showError('outputUrl', 'Network error: ' + e.message) }
+  finally { convertBtn.disabled = false; convertBtn.textContent = 'Convert' }
+})
+
+// ── File Tab ──
+const dropZone = document.getElementById('dropZone')
+const fileInput = document.getElementById('fileInput')
+const fileInfo = document.getElementById('fileInfo')
+const fileName = document.getElementById('fileName')
+const fileSize = document.getElementById('fileSize')
+const removeFile = document.getElementById('removeFile')
+const convertFileBtn = document.getElementById('convertFileBtn')
+const convertFileRow = document.getElementById('convertFileRow')
+const progressBar = document.getElementById('progressBar')
+const progressFill = document.getElementById('progressFill')
+const statusText = document.getElementById('statusText')
+const errorFile = document.getElementById('errorFile')
+const fileUrlInput = document.getElementById('fileUrlInput')
+const convertFileUrlBtn = document.getElementById('convertFileUrlBtn')
+
+let selectedFile = null
+const allowed = ['pdf','doc','docx','xls','xlsx','ppt','pptx','csv','json','txt','md']
+fileInput.accept = '.' + allowed.join(',.')
+const maxSizes = { pdf: 5242880, doc: 2097152, docx: 2097152, xls: 1048576, xlsx: 1048576, ppt: 2097152, pptx: 2097152, csv: 4194304, json: 4194304, txt: 4194304, md: 4194304 }
+
+function handleFileSelect(file) {
+  const ext = file.name.split('.').pop().toLowerCase()
+  if (!allowed.includes(ext)) { showFileError('Format not supported. Allowed: ' + allowed.join(', ')); return }
+  const maxSize = maxSizes[ext] || 5242880
+  if (file.size > maxSize) { showFileError(ext.toUpperCase() + ' file too large. Max ' + formatSize(maxSize) + '.'); return }
+  selectedFile = file; fileName.textContent = file.name; fileSize.textContent = formatSize(file.size); fileInfo.style.display = 'flex'; convertFileRow.style.display = 'block'; errorFile.style.display = 'none'
+}
+function showFileError(msg) { errorFile.textContent = msg; errorFile.style.display = 'block' }
+
+dropZone.addEventListener('click', () => fileInput.click())
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over') })
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'))
+dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('drag-over'); if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]) })
+fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFileSelect(fileInput.files[0]) })
+removeFile.addEventListener('click', () => { selectedFile = null; fileInfo.style.display = 'none'; convertFileRow.style.display = 'none'; fileInput.value = '' })
+
+convertFileBtn.addEventListener('click', async () => {
+  if (!selectedFile) return
+  errorFile.style.display = 'none'; convertFileBtn.disabled = true; convertFileBtn.innerHTML = '<span class="spinner-small"></span> Converting...'; progressBar.style.display = 'block'; progressFill.style.width = '30%'; statusText.textContent = 'Uploading...'; showLoading('outputFile')
+  try {
+    const formData = new FormData(); formData.append('file', selectedFile)
+    progressFill.style.width = '60%'; statusText.textContent = 'Converting...'
+    const resp = await fetch('/api/upload', { method: 'POST', body: formData })
+    const data = await resp.json(); progressFill.style.width = '100%'
+    if (data.success) {
+      statusText.textContent = '✅ Done!'; showMarkdown('outputFile', data.markdown, data.tokens, data.metadata)
+      setTimeout(() => { progressBar.style.display = 'none'; statusText.textContent = '' }, 1500)
+    } else {
+      statusText.textContent = '❌ ' + (data.error || 'Conversion failed')
+      showError('outputFile', data.error || 'Conversion failed')
+      setTimeout(() => { progressBar.style.display = 'none' }, 3000)
+    }
+  } catch (e) {
+    statusText.textContent = '❌ Network error'; showError('outputFile', 'Network error: ' + e.message)
+    setTimeout(() => { progressBar.style.display = 'none' }, 3000)
+  } finally { convertFileBtn.disabled = false; convertFileBtn.textContent = 'Convert to Markdown' }
+})
+
+convertFileUrlBtn.addEventListener('click', async () => {
+  const url = fileUrlInput.value.trim(); if (!url) return
+  errorFile.style.display = 'none'; convertFileUrlBtn.disabled = true; convertFileUrlBtn.innerHTML = '<span class="spinner-small"></span> Converting...'; showLoading('outputFile')
+  try {
+    const resp = await fetch('/api/convert/file?url=' + encodeURIComponent(url))
+    const data = await resp.json()
+    if (data.success) { showMarkdown('outputFile', data.markdown, data.tokens, data.metadata) }
+    else { showError('outputFile', data.error || 'Conversion failed') }
+  } catch (e) { showError('outputFile', 'Network error: ' + e.message) }
+  finally { convertFileUrlBtn.disabled = false; convertFileUrlBtn.textContent = 'Convert' }
+})
+</script>
+
+</body>
+</html>
